@@ -1,0 +1,52 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+int calcPackages(int members) {
+    if (members <= 3) return 2;
+    if (members <= 6) return 4;
+    return 6;
+}
+
+int main() {
+    int n;
+    printf("Enter number of registered families: ");
+    scanf("%d", &n);
+    if (n <= 0) return 0;
+
+    int *members = (int *)malloc((size_t)n * sizeof(int));
+    int *pkgs = (int *)malloc((size_t)n * sizeof(int));
+    if (members == NULL || pkgs == NULL) return 1;
+
+    int totalPkgs = 0;
+    for (int i = 0; i < n; i++) {
+        printf("Enter members in family %d: ", i + 1);
+        scanf("%d", members + i);
+        *(pkgs + i) = calcPackages(*(members + i));
+        totalPkgs += *(pkgs + i);
+    }
+    printf("Total Required Packages: %d\n", totalPkgs);
+
+    int extra;
+    printf("Enter number of new families: ");
+    scanf("%d", &extra);
+    if (extra > 0) {
+        int *mTemp = (int *)realloc(members, (size_t)(n + extra) * sizeof(int));
+        int *pTemp = (int *)realloc(pkgs, (size_t)(n + extra) * sizeof(int));
+        if (mTemp != NULL && pTemp != NULL) {
+            members = mTemp;
+            pkgs = pTemp;
+            for (int i = 0; i < extra; i++) {
+                printf("Enter members in new family %d: ", i + 1);
+                scanf("%d", members + n + i);
+                *(pkgs + n + i) = calcPackages(*(members + n + i));
+                totalPkgs += *(pkgs + n + i);
+            }
+            n += extra;
+            printf("Updated Total Required Packages: %d\n", totalPkgs);
+        }
+    }
+
+    free(members);
+    free(pkgs);
+    return 0;
+}

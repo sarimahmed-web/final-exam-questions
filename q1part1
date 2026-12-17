@@ -1,0 +1,37 @@
+#include <stdio.h>
+
+int main() {
+    FILE *fp = fopen("patients.txt", "r");
+    FILE *out = fopen("urgent_patients.txt", "w");
+    if (fp == NULL || out == NULL) {
+        printf("Error opening file.\n");
+        return 1;
+    }
+
+    int id, priority, waitTime;
+    char name[50];
+    int totalPatients = 0, urgentCount = 0;
+    long totalWait = 0;
+
+    printf("All Patient Records:\n");
+    while (fscanf(fp, "%d %49s %d %d", &id, name, &priority, &waitTime) == 4) {
+        printf("ID: %d | Name: %s | Priority: %d | Wait Time: %d mins\n",
+               id, name, priority, waitTime);
+        totalPatients++;
+        totalWait += waitTime;
+
+        if (priority == 1 || waitTime > 60) {
+            fprintf(out, "%d %s %d %d\n", id, name, priority, waitTime);
+            urgentCount++;
+        }
+    }
+
+    double avgWait = (totalPatients > 0) ? (double)totalWait / totalPatients : 0.0;
+    printf("\nTotal Patients: %d\n", totalPatients);
+    printf("Urgent Patients: %d\n", urgentCount);
+    printf("Average Waiting Time: %.2f minutes\n", avgWait);
+
+    fclose(fp);
+    fclose(out);
+    return 0;
+}

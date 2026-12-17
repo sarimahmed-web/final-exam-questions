@@ -1,0 +1,41 @@
+#include <stdio.h>
+
+int maxStreakRec(const char *s, char target, int idx, int curStreak, int bestStreak) {
+    if (s[idx] == '\0') return bestStreak;
+    int nextCur = (s[idx] == target) ? (curStreak + 1) : 0;
+    int nextBest = (nextCur > bestStreak) ? nextCur : bestStreak;
+    return maxStreakRec(s, target, idx + 1, nextCur, nextBest);
+}
+
+int main() {
+    int n, d;
+    printf("Enter number of students (max 20): ");
+    scanf("%d", &n);
+    printf("Enter number of working days (1-30): ");
+    scanf("%d", &d);
+    if (n <= 0 || n > 20 || d < 1 || d > 30) return 0;
+
+    char att[20][31];
+    for (int i = 0; i < n; i++) {
+        printf("Enter attendance (%d chars of P/A) for Student %d: ", d, i + 1);
+        scanf("%30s", att[i]);
+    }
+
+    for (int i = 0; i < n; i++) {
+        int presentCount = 0;
+        for (int j = 0; j < d; j++) {
+            if (att[i][j] == 'P') presentCount++;
+        }
+        double pct = ((double)presentCount / d) * 100.0;
+        int pStreak = maxStreakRec(att[i], 'P', 0, 0, 0);
+        int aStreak = maxStreakRec(att[i], 'A', 0, 0, 0);
+        int eligible = (pct >= 75.0 && aStreak < 3);
+
+        printf("\nStudent %d:\n", i + 1);
+        printf("Attendance: %.1f%%\n", pct);
+        printf("Longest Present Streak: %d\n", pStreak);
+        printf("Longest Absent Streak: %d\n", aStreak);
+        printf("Status: %s\n", eligible ? "ELIGIBLE" : "NOT ELIGIBLE");
+    }
+    return 0;
+}

@@ -1,0 +1,52 @@
+#include <stdio.h>
+
+typedef struct {
+    int familyId;
+    int members;
+    int dailyPackages;
+} Family;
+
+typedef struct {
+    int campId;
+    char campName[50];
+    int familyCount;
+    Family families[20];
+} Camp;
+
+int calcDailyPackages(int members) {
+    if (members <= 3) return 2;
+    if (members <= 6) return 4;
+    return 6;
+}
+
+int main() {
+    int numCamps;
+    printf("Enter number of relief camps (max 10): ");
+    scanf("%d", &numCamps);
+    if (numCamps <= 0 || numCamps > 10) return 0;
+
+    Camp camps[10];
+    int grandTotalPackages = 0;
+
+    for (int i = 0; i < numCamps; i++) {
+        printf("\nEnter Camp ID, Camp Name, and Number of Families (max 20): ");
+        scanf("%d %49s %d", &camps[i].campId, camps[i].campName, &camps[i].familyCount);
+        if (camps[i].familyCount < 0) camps[i].familyCount = 0;
+        if (camps[i].familyCount > 20) camps[i].familyCount = 20;
+
+        int campPackages = 0;
+        for (int j = 0; j < camps[i].familyCount; j++) {
+            printf("  Family %d (ID Members): ", j + 1);
+            scanf("%d %d", &camps[i].families[j].familyId, &camps[i].families[j].members);
+            camps[i].families[j].dailyPackages = calcDailyPackages(camps[i].families[j].members);
+            campPackages += camps[i].families[j].dailyPackages;
+        }
+
+        grandTotalPackages += campPackages;
+        printf("Camp %d (%s) Daily Food Packages: %d\n",
+               camps[i].campId, camps[i].campName, campPackages);
+    }
+
+    printf("\nTotal Daily Food Packages Across All Camps: %d\n", grandTotalPackages);
+    return 0;
+}

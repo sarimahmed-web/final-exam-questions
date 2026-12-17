@@ -1,0 +1,61 @@
+#include <stdio.h>
+#include <string.h>
+
+typedef struct {
+    char type[25];
+    double dailyCharge;
+} Room;
+
+typedef struct {
+    int id;
+    char name[50];
+    int age;
+    int days;
+    double treatmentCharges;
+    Room room;
+} Patient;
+
+int main() {
+    int n;
+    printf("Enter number of patients (max 20): ");
+    scanf("%d", &n);
+    if (n <= 0 || n > 20) return 0;
+
+    Patient p[20];
+    for (int i = 0; i < n; i++) {
+        printf("Enter Patient ID, Name, Age, Room Type (General/Semi-Private/Private), Days, Treatment Charges:\n");
+        scanf("%d %49s %d %24s %d %lf",
+              &p[i].id, p[i].name, &p[i].age, p[i].room.type, &p[i].days, &p[i].treatmentCharges);
+
+        if (strcmp(p[i].room.type, "Private") == 0) {
+            p[i].room.dailyCharge = 7000.0;
+        } else if (strcmp(p[i].room.type, "Semi-Private") == 0) {
+            p[i].room.dailyCharge = 4000.0;
+        } else {
+            p[i].room.dailyCharge = 2000.0;
+        }
+    }
+
+    double totalRevenue = 0.0, highestBill = -1.0;
+    int highestIdx = 0;
+
+    printf("\nBilling Summary:\n");
+    for (int i = 0; i < n; i++) {
+        double bill = (p[i].room.dailyCharge * p[i].days) + p[i].treatmentCharges;
+        if (p[i].age >= 60) {
+            bill *= 0.90;
+        }
+        totalRevenue += bill;
+        if (bill > highestBill) {
+            highestBill = bill;
+            highestIdx = i;
+        }
+        printf("ID: %d | Name: %s | Room: %s | Final Bill: Rs. %.2f\n",
+               p[i].id, p[i].name, p[i].room.type, bill);
+    }
+
+    printf("\nHighest Bill Patient: %s (ID %d) - Rs. %.2f\n",
+           p[highestIdx].name, p[highestIdx].id, highestBill);
+    printf("Total Hospital Revenue: Rs. %.2f\n", totalRevenue);
+    return 0;
+}
